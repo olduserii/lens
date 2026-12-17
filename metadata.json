@@ -1,0 +1,6 @@
+{
+  "name": "Lens iOS Workbench",
+  "description": "Среда разработки, симулятор и апгрейд iOS-браузера Lens: хранение данных сайтов, лимиты памяти в ГБ, трассировка источников загрузок и экспорт доработанного Xcode-проекта.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
