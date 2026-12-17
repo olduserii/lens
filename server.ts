@@ -147,6 +147,8 @@ const KEY_CODE_PATHS = new Set([
   'Lens/Tools/GameLog.js',
   'Lens.xcodeproj/project.pbxproj',
   'tests/PreferencesTest.swift',
+  '.github/workflows/unsigned.yml',
+  'scripts/ipa.sh',
 ]);
 
 async function startServer() {

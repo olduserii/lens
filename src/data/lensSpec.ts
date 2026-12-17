@@ -414,6 +414,24 @@ static let maxOutputBytes = 2_147_483_648    // 2 GB`,
     beforeSnippet: `@State private var tabs: [BrowserTab] = [BrowserTab()] // макс 8 вкладок`,
     afterSnippet: `@State private var tabs: [BrowserTab] = Tabs.restoreTabs() // до 24 вкладок + SiteDataManagerView`,
   },
+  {
+    path: '.github/workflows/unsigned.yml',
+    status: 'upgraded',
+    summary: 'Включён автоматический запуск сборки IPA при push и pull_request, добавлена отмена устаревших сборок (concurrency) и автопрогон Swift-тестов перед сборкой.',
+    beforeSnippet: `on:
+  workflow_dispatch:`,
+    afterSnippet: `on:
+  push:
+  pull_request:
+  workflow_dispatch:`,
+  },
+  {
+    path: 'scripts/ipa.sh',
+    status: 'upgraded',
+    summary: 'Добавлена проверка включения нового модуля Tools/SourceTracer.js в собранный пакет Lens.app перед упаковкой .ipa.',
+    beforeSnippet: `for name in Lens Info.plist ... Tools/Traffic.js Tools/GameLog.js ...`,
+    afterSnippet: `for name in Lens Info.plist ... Tools/Traffic.js Tools/SourceTracer.js Tools/GameLog.js ...`,
+  },
 ];
 
 export function formatBytes(bytes: number | null | undefined): string {

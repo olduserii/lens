@@ -1,6 +1,12 @@
 name: Build Lens unsigned IPA
 on:
+  push:
+  pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: lens-ios-build-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -17,12 +23,20 @@ jobs:
         run: |
           if [ -f Lens.xcodeproj/project.pbxproj ]; then
             echo "PROJECT_DIR=." >> "$GITHUB_ENV"
+          elif [ -f lens-ios/Lens.xcodeproj/project.pbxproj ]; then
+            echo "PROJECT_DIR=lens-ios" >> "$GITHUB_ENV"
           else
             test -s Lens-source.zip
             unzip -q Lens-source.zip -d source
             test -s source/Lens.xcodeproj/project.pbxproj
             echo "PROJECT_DIR=source" >> "$GITHUB_ENV"
           fi
+      - name: Run Swift unit checks
+        run: |
+          cd "$PROJECT_DIR"
+          swiftc -O -parse-as-library tests/PreferencesTest.swift Lens/Preferences.swift Lens/Documents.swift Lens/GameFiles.swift -o /tmp/PreferencesTest && /tmp/PreferencesTest
+          swiftc -O -parse-as-library tests/DocumentsTest.swift Lens/Documents.swift -o /tmp/DocumentsTest && /tmp/DocumentsTest
+          swiftc -O -parse-as-library tests/GameFilesTest.swift Lens/GameFiles.swift Lens/Documents.swift -o /tmp/GameFilesTest && /tmp/GameFilesTest
       - name: Build and verify IPA
         run: |
           cd "$PROJECT_DIR"
