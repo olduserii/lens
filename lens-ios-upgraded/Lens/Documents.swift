@@ -100,6 +100,7 @@ enum Documents {
     static func localFiles(_ urls: [URL]) throws -> [Source] {
         guard !urls.isEmpty, urls.count <= 30 else { throw LensError("Выберите от 1 до 30 файлов.") }
         var remaining = maxLocalImportBytes
+        let chunkLimit = 1_048_576
         return try urls.map { url in
             #if os(iOS)
             let permitted = url.startAccessingSecurityScopedResource()
@@ -107,9 +108,15 @@ enum Documents {
             #endif
             let handle = try FileHandle(forReadingFrom: url)
             defer { try? handle.close() }
-            let data = try handle.read(upToCount: remaining + 1) ?? Data()
-            remaining -= data.count
-            guard remaining >= 0 else { throw LensError("Суммарный лимит импорта — 512 МБ.") }
+            var data = Data()
+            while true {
+                let toRead = min(chunkLimit, remaining + 1)
+                let chunk = try handle.read(upToCount: toRead) ?? Data()
+                if chunk.isEmpty { break }
+                data.append(chunk)
+                remaining -= chunk.count
+                guard remaining >= 0 else { throw LensError("Суммарный лимит импорта — 512 МБ.") }
+            }
             if ["pcap", "cap", "pcapng"].contains(url.pathExtension.lowercased()) {
                 return Source(name: url.lastPathComponent, text: data.base64EncodedString(), role: "packets")
             }

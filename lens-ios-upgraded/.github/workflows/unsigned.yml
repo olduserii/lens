@@ -36,9 +36,20 @@ jobs:
       - name: Run Swift unit checks
         run: |
           cd "$PROJECT_DIR"
-          swiftc -O -parse-as-library tests/PreferencesTest.swift Lens/Preferences.swift Lens/Documents.swift Lens/GameFiles.swift -o /tmp/PreferencesTest && /tmp/PreferencesTest
-          swiftc -O -parse-as-library tests/DocumentsTest.swift Lens/Documents.swift -o /tmp/DocumentsTest && /tmp/DocumentsTest
-          swiftc -O -parse-as-library tests/GameFilesTest.swift Lens/GameFiles.swift Lens/Documents.swift -o /tmp/GameFilesTest && /tmp/GameFilesTest
+          run_test() {
+            local name="$1"; shift
+            echo "==> Running $name"
+            if ! "$@"; then
+              echo "::error::Swift unit check failed in $name (exit $?)"
+              return 1
+            fi
+          }
+          swiftc -O -parse-as-library tests/PreferencesTest.swift Lens/Preferences.swift Lens/Documents.swift Lens/GameFiles.swift -o /tmp/PreferencesTest
+          run_test PreferencesTest /tmp/PreferencesTest
+          swiftc -O -parse-as-library tests/DocumentsTest.swift Lens/Documents.swift -o /tmp/DocumentsTest
+          run_test DocumentsTest /tmp/DocumentsTest
+          swiftc -O -parse-as-library tests/GameFilesTest.swift Lens/GameFiles.swift Lens/Documents.swift -o /tmp/GameFilesTest
+          run_test GameFilesTest /tmp/GameFilesTest
       - name: Build and verify IPA
         run: |
           cd "$PROJECT_DIR"
