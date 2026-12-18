@@ -23,6 +23,8 @@ jobs:
         run: |
           if [ -f Lens.xcodeproj/project.pbxproj ]; then
             echo "PROJECT_DIR=." >> "$GITHUB_ENV"
+          elif [ -f lens-ios-upgraded/Lens.xcodeproj/project.pbxproj ]; then
+            echo "PROJECT_DIR=lens-ios-upgraded" >> "$GITHUB_ENV"
           elif [ -f lens-ios/Lens.xcodeproj/project.pbxproj ]; then
             echo "PROJECT_DIR=lens-ios" >> "$GITHUB_ENV"
           else
