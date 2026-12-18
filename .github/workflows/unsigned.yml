@@ -39,9 +39,11 @@ jobs:
           run_test() {
             local name="$1"; shift
             echo "==> Running $name"
-            if ! "$@"; then
-              echo "::error::Swift unit check failed in $name (exit $?)"
-              return 1
+            local rc=0
+            "$@" || rc=$?
+            if [ "$rc" -ne 0 ]; then
+              echo "::error::Swift unit check failed in $name (exit $rc)"
+              return "$rc"
             fi
           }
           swiftc -O -parse-as-library tests/PreferencesTest.swift Lens/Preferences.swift Lens/Documents.swift Lens/GameFiles.swift -o /tmp/PreferencesTest

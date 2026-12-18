@@ -260,9 +260,11 @@ enum TelegramLink: Equatable {
 
     static func classify(_ url: URL) -> Self? {
         guard url.user == nil, url.password == nil, let scheme = url.scheme?.lowercased() else { return nil }
-        let host = url.host?.lowercased()
-        if scheme == "tg", url.port == nil {
-            if host == "resolve" || (host == nil && url.path.lowercased() == "resolve") { return .app }
+        let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        let host = [parts?.host, url.host].compactMap { $0?.lowercased() }.first { !$0.isEmpty }
+        if scheme == "tg", (parts?.port ?? url.port) == nil {
+            let path = [parts?.path, Optional(url.path)].compactMap { $0?.lowercased() }.first { !$0.isEmpty } ?? ""
+            if host == "resolve" || (host == nil && path == "resolve") { return .app }
             return nil
         }
         guard scheme == "https", (url.port ?? 443) == 443 else { return nil }
