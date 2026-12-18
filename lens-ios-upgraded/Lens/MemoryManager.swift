@@ -30,12 +30,10 @@ final class MemoryManager: ObservableObject {
     @Published private(set) var snapshot: MemorySnapshot
     @Published private(set) var lastEvictionNote: String?
 
-    private var warningObserver: NSObjectProtocol?
-
     private init() {
         let prefs = BrowserPreferences.read()
         self.snapshot = Self.measure(quotaGB: prefs.storageQuotaGB)
-        warningObserver = NotificationCenter.default.addObserver(
+        NotificationCenter.default.addObserver(
             forName: UIApplication.didReceiveMemoryWarningNotification,
             object: nil,
             queue: .main
@@ -43,12 +41,6 @@ final class MemoryManager: ObservableObject {
             Task { @MainActor in
                 self?.handleMemoryPressure()
             }
-        }
-    }
-
-    deinit {
-        if let warningObserver {
-            NotificationCenter.default.removeObserver(warningObserver)
         }
     }
 

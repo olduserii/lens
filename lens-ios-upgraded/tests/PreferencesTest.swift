@@ -90,6 +90,9 @@ struct PreferencesTest {
         precondition(WebManifest(start_url: "/launch").launchAddress(relativeTo: insecure, page: insecure)?.scheme == "http")
         let doc = try Inspection(files: [Source(name:"До.html",text:"A"),Source(name:"После.html",text:"B")], section:"compare")
         precondition(doc.section == "compare" && doc.json.contains("После.html"))
+        let defaults = BrowserPreferences()
+        defaults.save(to: store)
+        precondition(BrowserPreferences.read(from: store) == defaults)
         print("Preferences, quotas, pins, comparison and PWA URL checks OK")
     }
 }

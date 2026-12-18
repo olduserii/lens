@@ -17,6 +17,7 @@ struct LensApp: App {
     }
 }
 
+@MainActor
 private struct Tabs: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var tabs: [BrowserTab] = Tabs.restoreTabs()

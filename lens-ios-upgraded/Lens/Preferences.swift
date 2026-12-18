@@ -135,13 +135,40 @@ struct BrowserPreferences: Codable, Equatable {
         guard let data = store.data(forKey: key),
               var value = try? JSONDecoder().decode(Self.self, from: data) else { return Self() }
         value.zoom = min(200, max(50, value.zoom))
-        value.storageQuotaGB = min(128, max(1, value.storageQuotaGB))
-        value.memoryBudgetMB = min(4096, max(256, value.memoryBudgetMB))
+        if let q = value.quotaGB { value.quotaGB = min(128, max(1, q)) }
+        if let m = value.ramBudgetMB { value.ramBudgetMB = min(4096, max(256, m)) }
         return value
     }
 
     func save(to store: UserDefaults = .standard) {
         if let data = try? JSONEncoder().encode(self) { store.set(data, forKey: Self.key) }
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.javaScript == rhs.javaScript &&
+        lhs.blockThirdParty == rhs.blockThirdParty &&
+        lhs.includeCache == rhs.includeCache &&
+        lhs.remoteInspector == rhs.remoteInspector &&
+        lhs.allowHTTP == rhs.allowHTTP &&
+        lhs.externalLinks == rhs.externalLinks &&
+        lhs.telegram == rhs.telegram &&
+        lhs.telegramRedirects == rhs.telegramRedirects &&
+        lhs.telegramWindow == rhs.telegramWindow &&
+        lhs.navigation == rhs.navigation &&
+        lhs.popups == rhs.popups &&
+        lhs.automaticWindows == rhs.automaticWindows &&
+        lhs.pwaSession == rhs.pwaSession &&
+        lhs.linkLog == rhs.linkLog &&
+        lhs.downloads == rhs.downloads &&
+        lhs.persistentSiteData == rhs.persistentSiteData &&
+        lhs.restoreTabs == rhs.restoreTabs &&
+        lhs.originTracing == rhs.originTracing &&
+        lhs.blockTrackers == rhs.blockTrackers &&
+        lhs.storageQuotaGB == rhs.storageQuotaGB &&
+        lhs.memoryBudgetMB == rhs.memoryBudgetMB &&
+        lhs.userAgentMode == rhs.userAgentMode &&
+        lhs.zoom == rhs.zoom &&
+        lhs.modules == rhs.modules
     }
 }
 

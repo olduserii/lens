@@ -1,5 +1,4 @@
 import Foundation
-import zlib
 
 /// Streaming chunked ZIP/ZIP64 writer that archives multi-gigabyte game folders
 /// without buffering entire files in RAM (constant ~1 MB IO buffer).
@@ -186,22 +185,32 @@ enum StreamingZip {
         try out.write(contentsOf: eocd)
     }
 
+    private static let crcTable: [UInt32] = (0..<256).map { i -> UInt32 in
+        var c = UInt32(i)
+        for _ in 0..<8 {
+            c = (c & 1) != 0 ? (0xEDB88320 ^ (c >> 1)) : (c >> 1)
+        }
+        return c
+    }
+
     private static func computeCRC32AndSize(_ url: URL) throws -> (UInt32, UInt64) {
         let handle = try FileHandle(forReadingFrom: url)
         defer { try? handle.close() }
-        var crc: uLong = zlib.crc32(0, nil, 0)
+        var crc: UInt32 = 0xFFFF_FFFF
         var total: UInt64 = 0
         while true {
             let chunk = try autoreleasepool { try handle.read(upToCount: chunkSize) }
             guard let chunk, !chunk.isEmpty else { break }
             total += UInt64(chunk.count)
-            chunk.withUnsafeBytes { ptr in
-                if let base = ptr.baseAddress?.assumingMemoryBound(to: Bytef.self) {
-                    crc = zlib.crc32(crc, base, uInt(chunk.count))
+            chunk.withUnsafeBytes { raw in
+                guard let bytes = raw.bindMemory(to: UInt8.self).baseAddress else { return }
+                for idx in 0..<chunk.count {
+                    let lookup = Int((crc ^ UInt32(bytes[idx])) & 0xFF)
+                    crc = (crc >> 8) ^ crcTable[lookup]
                 }
             }
         }
-        return (UInt32(crc & 0xFFFF_FFFF), total)
+        return (crc ^ 0xFFFF_FFFF, total)
     }
 
     private static func dosDateTime(from date: Date) -> (UInt16, UInt16) {
